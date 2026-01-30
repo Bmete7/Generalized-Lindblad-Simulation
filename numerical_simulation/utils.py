@@ -13,11 +13,11 @@ from pathlib import Path
 
 
 def load_unitary_matrices():
-    # path = Path().resolve().parent / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
     path = (
         Path().resolve().parent
-        / "Lindblad-Simulation-Neutral-Atom/numerical_simulation/lindbladian_simulation/data/dilated_unitaries.pickle"
+        / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
     )
+    # path = Path().resolve().parent / "numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
     dilated_unitary = np.load(path, allow_pickle=True)
 
     n_qubits = int(np.log2(dilated_unitary[0].shape[0]))

@@ -26,7 +26,7 @@ class TFIM4Operator:
 
         path = (
             Path().resolve().parent
-            / "Lindblad-Simulation-Neutral-Atom/numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
+            / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
         )
         dilated_unitary = np.load(path, allow_pickle=True)
 

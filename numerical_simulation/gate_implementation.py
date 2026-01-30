@@ -72,38 +72,15 @@ def run_experiments(iterations_list, bond_dim_list):
 def save_results(results, filename="results"):
     os.makedirs("data", exist_ok=True)
 
-    json_path = Path("data") / f"{filename}.json"
+    json_path = Path("data") / f"{filename}1.json"
     with open(json_path, "w") as f:
         json.dump(results, f, indent=4)
     print(f"Results saved to {json_path}...")
 
 
 if __name__ == "__main__":
-    iterations_list = [
-        5,
-        10,
-        15,
-        20,
-        23,
-        25,
-        30,
-        35,
-        40,
-        45,
-        50,
-        55,
-        60,
-        65,
-        70,
-        75,
-        80,
-        85,
-        90,
-        95,
-        100,
-    ]
-    bond_dim_list = [50]
-    # bond_dim_list = [50, 100, 400, 450, 500]
+    iterations_list = [150]
+    bond_dim_list = [60000]
 
     results = run_experiments(iterations_list, bond_dim_list)
-    save_results(results, filename="mps_gate_implementation_results_4")
+    save_results(results, filename="mps_gate_implementation_results_150")

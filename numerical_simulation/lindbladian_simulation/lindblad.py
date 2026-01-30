@@ -93,7 +93,7 @@ class LindbladSimulator:
     def save_operator(self, ops):
         path = (
             Path().resolve().parent
-            / "Lindblad-Simulation-Neutral-Atom/numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
+            / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
         )
         if not os.path.exists(path):
             with open(path, "wb") as f:
