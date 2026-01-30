@@ -7,6 +7,7 @@ import pickle
 import os
 from pathlib import Path
 
+
 class LindbladSimulator:
     def __init__(self, H_op, A_op, filter_params):
         self.H_op = H_op
@@ -16,7 +17,7 @@ class LindbladSimulator:
         self.filter_b = filter_params["b"]
         self.filter_da = filter_params["da"]
         self.filter_db = filter_params["db"]
-    
+
     def filter_time(self, t):
         """Define the function for time filtering."""
         a = self.filter_a
@@ -24,20 +25,21 @@ class LindbladSimulator:
         da = self.filter_da
         db = self.filter_db
         if np.abs(t) < 1e-10:
-            return (-b +a)/(2.0*pi)
+            return (-b + a) / (2.0 * pi)
         else:
-            return(
-                np.exp(-((da* t)**2)/4)*np.exp(1j*a*t) - np.exp(-((db* t)**2)/4)*np.exp(1j*b*t)
-            )/(2.0*pi*1j*t)
-        
+            return (
+                np.exp(-((da * t) ** 2) / 4) * np.exp(1j * a * t)
+                - np.exp(-((db * t) ** 2) / 4) * np.exp(1j * b * t)
+            ) / (2.0 * pi * 1j * t)
+
     def filter_freq(self, w):
         """Define the function for frequency filtering."""
         a = self.filter_a
         b = self.filter_b
         da = self.filter_da
         db = self.filter_db
-        return 0.5*(erf((w + a)/da) - erf((w + b)/db))
-    
+        return 0.5 * (erf((w + a) / da) - erf((w + b) / db))
+
     def construct_jump_exact(self):
         """Construct the jump operator in frequency domain."""
         H_mat = self.H_op
@@ -58,7 +60,7 @@ class LindbladSimulator:
                 )
 
         self.A_jump = A_jump
-    
+
     def time_contour(self, S_s, M_s, isreverse=True):
         """
         Construct the time contour for propagating the Kraus operator in
@@ -73,7 +75,7 @@ class LindbladSimulator:
             return np.append(tgrid, tgrid[::-1])  # reverse
         else:
             return tgrid
-        
+
     def trace_out_ancilla(self, psi_t_batch, dice, num_batch, Ns, psi):
         for ir in range(num_batch):  # sampling of the ancillary state
             prob = la.norm(psi_t_batch[Ns:, ir]) ** 2
@@ -87,9 +89,12 @@ class LindbladSimulator:
             # normalize
             psi[:, ir] /= la.norm(psi[:, ir])
         return psi
-    
+
     def save_operator(self, ops):
-        path = Path().resolve().parent / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
+        path = (
+            Path().resolve().parent
+            / "Lindblad-Simulation-Neutral-Atom/numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
+        )
         if not os.path.exists(path):
             with open(path, "wb") as f:
                 pickle.dump(ops, f)
@@ -104,13 +109,15 @@ class LindbladSimulator:
 
         if not intorder in {1, 2}:
             raise ValueError("intorder must be 1 or 2.")
-        
+
         # Simulation preparation
         # first order method does not require reversing the grid
         isreverse = intorder > 1
         tau_s = S_s / M_s
-        s_contour = self.time_contour(S_s, M_s, isreverse=isreverse)  # discrete s point (85,)
-        Ns_contour = s_contour.shape[0] # number of discrete s point 85
+        s_contour = self.time_contour(
+            S_s, M_s, isreverse=isreverse
+        )  # discrete s point (85,)
+        Ns_contour = s_contour.shape[0]  # number of discrete s point 85
         F_contour = np.zeros((Ns_contour), dtype=complex)  # discrete F value
         VF_contour = np.zeros(
             (Ns_contour, 2, 2), dtype=complex
@@ -138,7 +145,7 @@ class LindbladSimulator:
             else:
                 F_contour[i] = self.filter_time(s_contour[i])
 
-            #--------------------------------------------------------
+            # --------------------------------------------------------
             fac = np.exp(1j * np.angle(F_contour[i]))
             VF_contour[i, :, :] = (
                 1.0 / np.sqrt(2) * np.array([[1, 1], [fac, -fac]])
@@ -153,14 +160,14 @@ class LindbladSimulator:
                 )
             ZA_dilate[i, :Ns, :] = expZA  # AK dilated
             ZA_dilate[i, Ns:, :] = expZA.conj()
-            #--------------------------------------------------------
+            # --------------------------------------------------------
         # ---start simulation
 
-        psi_t_batch = np.zeros((2 * Ns, num_batch), dtype=complex) # 32, 1
+        psi_t_batch = np.zeros((2 * Ns, num_batch), dtype=complex)  # 32, 1
         psi_t_batch.fill(0j)
         psi_t_batch[:Ns, :] = psi
 
-        psi_t_batch_op = np.zeros((2 * Ns, num_batch), dtype=complex) # 32, 1
+        psi_t_batch_op = np.zeros((2 * Ns, num_batch), dtype=complex)  # 32, 1
         psi_t_batch_op.fill(0j)
         psi_t_batch_op[:Ns, :] = psi_op
 
@@ -216,14 +223,24 @@ class LindbladSimulator:
                 overall_matrix_algorithm = reduce(lambda a, b: a @ b, reversed(ops))
 
                 psi_t_batch_op = overall_matrix_algorithm @ psi_t_batch_op
-        
+
         psi_without_op = self.trace_out_ancilla(psi_t_batch, dice, num_batch, Ns, psi)
         psi_all_op = self.trace_out_ancilla(psi_t_batch_op, dice, num_batch, Ns, psi_op)
 
         return psi_without_op, psi_all_op, overall_matrix_algorithm
 
     def Lindblad_simulation(
-        self, T, num_t, num_segment, psi0, num_rep, S_s, M_s, psi_GS=[], intorder=2, flip_dice=[]
+        self,
+        T,
+        num_t,
+        num_segment,
+        psi0,
+        num_rep,
+        S_s,
+        M_s,
+        psi_GS=[],
+        intorder=2,
+        flip_dice=[],
     ):
         """
         Lindblad simulation
@@ -236,28 +253,34 @@ class LindbladSimulator:
             []
         )  # extract the unitaries here of the full circuit, (e^-iHt/T e^-iKt/T)^T
 
-        H = self.H_op #shape=(16, 16)
+        H = self.H_op  # shape=(16, 16)
 
         # Simulation parameter
-        tau = T / num_t # T= 80, num_t = 80
-        time_series = np.arange(num_t + 1) * tau # [0., 1., 2., ..., 80.]
+        tau = T / num_t  # T= 80, num_t = 80
+        time_series = np.arange(num_t + 1) * tau  # [0., 1., 2., ..., 80.]
         Ns = psi0.shape[0]  # length of the state Ns = 16
-        tau_s = S_s / M_s  # time step for integral discretization tau_s = 0.11580703270444591 S_s = 4.863895373589 M_s = 42
+        tau_s = (
+            S_s / M_s
+        )  # time step for integral discretization tau_s = 0.11580703270444591 S_s = 4.863895373589 M_s = 42
 
-        eHtau = la.expm(-1j * tau * H) # e^-iHtau where tau is 1
-        self.eHt = la.expm(-1j * tau_s * self.H_op)  # short time Hamiltonian simulation shape=(16, 16)
-        self.eHT = la.expm(-1j * S_s * self.H_op)# shape=(16, 16)
+        eHtau = la.expm(-1j * tau * H)  # e^-iHtau where tau is 1
+        self.eHt = la.expm(
+            -1j * tau_s * self.H_op
+        )  # short time Hamiltonian simulation shape=(16, 16)
+        self.eHT = la.expm(-1j * S_s * self.H_op)  # shape=(16, 16)
         self.E_A, self.psi_A = la.eigh(
             self.A_op
         )  # diagonalize A for later implementation
 
         # Output Storage
-        time_H = np.zeros(num_t + 1)  # List of total Hamiltonian simulation time zeros [0, 1, 2, ..., 80]
+        time_H = np.zeros(
+            num_t + 1
+        )  # List of total Hamiltonian simulation time zeros [0, 1, 2, ..., 80]
 
-        avg_energy_hist_op = np.zeros((num_t + 1, num_rep)) # shape is (81, 1)
+        avg_energy_hist_op = np.zeros((num_t + 1, num_rep))  # shape is (81, 1)
         avg_energy_hist_op[0, :].fill(np.vdot(psi0, H @ psi0).real)  # List of energy
 
-        avg_energy_hist = np.zeros((num_t + 1, num_rep)) # shape is (81, 1)
+        avg_energy_hist = np.zeros((num_t + 1, num_rep))  # shape is (81, 1)
         avg_energy_hist[0, :].fill(np.vdot(psi0, H @ psi0).real)  # List of energy
 
         avg_pGS_hist = np.zeros(
@@ -273,14 +296,19 @@ class LindbladSimulator:
             (num_t + 1, num_rep)
         )  # List of overlap with ground state
 
-        avg_pGS_hist_op[0, :].fill(np.abs(np.vdot(psi0, psi_GS)) ** 2)  # initial overlap
+        avg_pGS_hist_op[0, :].fill(
+            np.abs(np.vdot(psi0, psi_GS)) ** 2
+        )  # initial overlap
 
         # this randomness is introduced for modeling the tracing out
         # operation. Cannot be derandomized.
 
-
-        rho_hist = np.zeros((Ns, Ns, num_t + 1), dtype=complex)  # \rho_n Ns=16, num_t=80 shape=(16, 16, 81)
-        psi_all = np.zeros((Ns, num_rep), dtype=complex)  # List of psi_n Ns=16, num_rep=1 shape=(16, 1)
+        rho_hist = np.zeros(
+            (Ns, Ns, num_t + 1), dtype=complex
+        )  # \rho_n Ns=16, num_t=80 shape=(16, 16, 81)
+        psi_all = np.zeros(
+            (Ns, num_rep), dtype=complex
+        )  # List of psi_n Ns=16, num_rep=1 shape=(16, 1)
         psi_all_ops = np.zeros((Ns, num_rep), dtype=complex)
 
         for i in range(num_rep):
@@ -288,7 +316,7 @@ class LindbladSimulator:
             psi_all_ops[:, i] = psi0.copy()
 
         rho_hist[:, :, 0] = np.outer(psi_all[:, 0], psi_all[:, 0].conj().T)
-       
+
         for it in range(num_t):
             psi_all = eHtau @ psi_all
             all_gates.append(np.kron(np.identity(2), eHtau))
@@ -334,8 +362,16 @@ class LindbladSimulator:
         avg_energy = np.mean(avg_energy_hist, axis=1)
         avg_pGS = np.mean(avg_pGS_hist, axis=1)
 
-
         avg_energy_op = np.mean(avg_energy_hist_op, axis=1)
         avg_pGS_op = np.mean(avg_pGS_hist_op, axis=1)
-        print("Final energy (operator method): ", avg_pGS_hist[3])
-        return time_series, avg_energy, avg_pGS, avg_energy_op, avg_pGS_op, time_H, rho_hist, all_gates
+        print("Final energy (operator method): ", avg_pGS_hist[-1])
+        return (
+            time_series,
+            avg_energy,
+            avg_pGS,
+            avg_energy_op,
+            avg_pGS_op,
+            time_H,
+            rho_hist,
+            all_gates,
+        )
