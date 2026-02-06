@@ -90,14 +90,12 @@ class LindbladSimulator:
             psi[:, ir] /= la.norm(psi[:, ir])
         return psi
 
-    def save_operator(self, ops):
-        path = (
-            Path().resolve().parent
-            / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
-        )
-        if not os.path.exists(path):
-            with open(path, "wb") as f:
-                pickle.dump(ops, f)
+    def save_operator(self, data_path, ops):
+
+        path = f"{data_path}/dilated_unitaries.pickle"
+
+        with open(os.path.join(path), "wb") as f:
+            pickle.dump(ops, f)
 
     def step_Lindblad(
         self, psi, psi_op, tau, num_t, num_segment, num_rep, S_s, M_s, dice, intorder
@@ -238,6 +236,7 @@ class LindbladSimulator:
         num_rep,
         S_s,
         M_s,
+        data_collection_path,
         psi_GS=[],
         intorder=2,
         flip_dice=[],
@@ -314,7 +313,9 @@ class LindbladSimulator:
         for i in range(num_rep):
             psi_all[:, i] = psi0.copy()
             psi_all_ops[:, i] = psi0.copy()
-
+        for i in range(num_rep):
+            psi_all[:, i] = self.eHT.conj().T @ psi0.copy()
+        all_gates.append(np.kron(np.identity(2), self.eHT.conj().T))
         rho_hist[:, :, 0] = np.outer(psi_all[:, 0], psi_all[:, 0].conj().T)
 
         for it in range(num_t):
@@ -357,8 +358,8 @@ class LindbladSimulator:
             avg_pGS_hist_op[it + 1, :] = (
                 np.abs(np.einsum("in,i->n", psi_all_ops.conj(), psi_GS)) ** 2
             )  # Calculating overlap
-
-        self.save_operator(all_gates)
+        print(len(all_gates), " total unitary matrices applied.")
+        self.save_operator(data_collection_path, all_gates)
         avg_energy = np.mean(avg_energy_hist, axis=1)
         avg_pGS = np.mean(avg_pGS_hist, axis=1)
 

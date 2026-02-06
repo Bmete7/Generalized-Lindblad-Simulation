@@ -1,12 +1,15 @@
 import numpy as np
 import scipy.linalg as la
+import utils
+
 from pathlib import Path
 
 
 class TFIM4Operator:
-    def __init__(self, psi_initial, psi_GS):
+    def __init__(self, psi_initial, psi_GS, experiment):
         self.psi_initial = psi_initial
         self.psi_GS = psi_GS
+        self.experiment = experiment
 
     def partial_trace(self, psi_var, n_qubits, dice=[]):
         Ns = 2**n_qubits // 2
@@ -23,11 +26,10 @@ class TFIM4Operator:
 
     def apply_operator(self, flip_dice=[]):
         fidelity_list = []
+        data_collection_path = utils.return_data_collection_path(self.experiment)
 
-        path = (
-            Path().resolve().parent
-            / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
-        )
+        path = utils.generate_all_pickled_K(str(data_collection_path))
+
         dilated_unitary = np.load(path, allow_pickle=True)
 
         n_qubits = int(np.log2(dilated_unitary[0].shape[0]))
@@ -41,15 +43,15 @@ class TFIM4Operator:
         psi_var.fill(0j)
         psi_var[:Ns, :] = psi.reshape(-1, 1)
 
-        counter = 1
+        counter = 0
 
         fidelity_list.append(np.abs(np.vdot(psi_Gs, psi)) ** 2)
-
+        print(len(dilated_unitary), " unitary matrices to apply.")
         for mat in dilated_unitary:
 
             psi_var = mat @ psi_var
 
-            if counter % 2 == 0:
+            if (counter % 2 == 0) and (counter != 0):
                 psi_var_reduced = self.partial_trace(
                     psi_var, n_qubits, dice=flip_dice[counter // 2 - 1]
                 )

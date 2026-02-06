@@ -1,3 +1,4 @@
+import json
 import os
 
 os.environ["OMP_NUM_THREADS"] = "1"
@@ -10,14 +11,94 @@ import pennylane as qml
 from quspin.basis import spin_basis_1d
 from quspin.operators import hamiltonian  # Hamiltonians and operators
 from pathlib import Path
+import datetime
 
 
-def load_unitary_matrices():
-    path = (
-        Path().resolve().parent
-        / "Lindblad_simulation/numerical_simulation/lindbladian_simulation/data/lindblad_operators_150.pickle"
-    )
-    # path = Path().resolve().parent / "numerical_simulation/lindbladian_simulation/data/lindblad_operators.pickle"
+def return_current_time():
+    """
+    Returns the current time as a string formatted as 'YYYY-MM-DD_HH-MM-SS'.
+    """
+    return datetime.datetime.now().strftime("%Y-%m-%d")
+
+
+def generate_all_pickled_K(data_path: str):
+    """Given the system size L, generate the path to save all pickled K_tilde matrices.
+
+    Args:
+        L (int): The system size.
+        reps (int): The number of repetitions.
+        data_path (str): The root data path to save the file.
+    """
+    path = f"{data_path}/dilated_unitaries.pickle"
+    return os.path.join(path)
+
+
+def generate_qasm_path(data_path: str):
+    """Given the system size L, generate the path to save the QASM file.
+
+    Args:
+        L (int): The system size.
+    """
+
+    path = f"{data_path}/output_original_circuit.qasm"
+    return os.path.join(path)
+
+
+def generate_bqskit_output_path(data_path: str):
+    """Given the system size L, generate the path to save the BQSkIT output file.
+
+    Args:
+        L (int): The system size.
+    """
+
+    path = f"{data_path}/bqskit_circuit.qasm"
+    return os.path.join(path)
+
+
+def generate_fidelity_plot_path(data_path: str):
+    """Generate the path to save the fidelity plot.
+
+    Args:
+        L (int): The system size.
+    """
+    path = f"{data_path}/fidelity_plot.png"
+    return os.path.join(path)
+
+
+def generate_psi_0_path(data_path: str):
+    """Given the system size L, generate the path to save the initial state psi_0.
+
+    Args:
+        L (int): The system size.
+    """
+    path = f"{data_path}/psi0.npy"
+    return os.path.join(path)
+
+
+def generate_psi_GS_path(data_path: str):
+    """Given the system size L, generate the path to save the ground state psi_GS.
+
+    Args:
+        L (int): The system size.
+    """
+    path = f"{data_path}/psi_GS.npy"
+    return os.path.join(path)
+
+
+def return_data_collection_path(experiment: dict):
+    data_root = Path().resolve() / "data/experiments"
+    L = experiment["L"]
+    J = experiment["J"]
+    g = experiment["g"]
+    T = experiment["T"]
+    # data_collection_path = (
+    #     data_root / f"L{L}-J{J}-g{g}-T{T}"
+    # )  # but save each iteration to one of the fixed ones, for easier plot generation
+    data_collection_path = data_root / f"L{L}-J{J}-g{g}"
+    return data_collection_path
+
+
+def load_unitary_matrices(path):
     dilated_unitary = np.load(path, allow_pickle=True)
 
     n_qubits = int(np.log2(dilated_unitary[0].shape[0]))
@@ -25,7 +106,35 @@ def load_unitary_matrices():
     return dilated_unitary, n_qubits
 
 
-def tmif4_hamiltonian_pauli(L=2, J=-1.0, g=1.2):
+def generate_experiment_config(data_path: str):
+    """Generate the path to save the experiment configuration file."""
+    path = f"{data_path}/experiment.json"
+    return os.path.join(path)
+
+
+def load_experiment_config(data_path) -> tuple[int, int]:
+    """Load experiment configuration from a JSON file.
+
+    Args:
+        path (str): The path to the JSON configuration file.
+
+    Returns:
+        dict: The loaded configuration as a dictionary.
+    """
+    path = generate_experiment_config(data_path)
+    with open(path, "r") as f:
+        config = json.load(f)
+    L = config["L"]
+    reps = config["reps"]
+    return L, reps
+
+
+def tmif4_hamiltonian_pauli(experiment: dict = None):
+
+    L = experiment.get("L", 4)
+    J = experiment.get("J", -1.0)
+    g = experiment.get("g", 1.2)
+
     # site-coupling lists (PBC for both spin inversion sectors)
     h_field = [[-g, i] for i in range(L)]
     J_zz = [[-J, i, i + 1] for i in range(L - 1)]  # no PBC
@@ -59,8 +168,6 @@ def tmif4_hamiltonian_pauli(L=2, J=-1.0, g=1.2):
     H_total = qml.Hamiltonian(coeffs, ops)
     H_arr = H_total.sparse_matrix().toarray()
     eg, ev = np.linalg.eigh(H_arr)  # just to verify it works
-    print(eg[0], "<-- Ground state energy from Pauli form")
-    input("Pauli form of Hamiltonian constructed. Press Enter to continue...")
 
     return Hamiltonian_quspin, H_total
 

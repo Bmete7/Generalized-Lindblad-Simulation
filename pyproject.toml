@@ -11,6 +11,7 @@ dependencies = [
     "pandas>=2.3.3",
     "pennylane>=0.43.1",
     "pylatexenc>=2.10",
+    "pyyaml>=6.0.3",
     "qiskit>=2.2.2",
     "quimb>=1.11.2",
     "quspin>=1.0.0",

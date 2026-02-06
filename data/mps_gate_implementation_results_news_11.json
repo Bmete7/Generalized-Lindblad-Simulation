@@ -2,31 +2,31 @@
     {
         "iterations": 150,
         "max_bond_dim": 2,
-        "execution_time": 0.6595346927642822,
+        "execution_time": 0.6141269207000732,
         "energy": -5.417253078444557
     },
     {
         "iterations": 150,
         "max_bond_dim": 3,
-        "execution_time": 0.6407899856567383,
+        "execution_time": 0.6282980442047119,
         "energy": -5.410932101153555
     },
     {
         "iterations": 150,
         "max_bond_dim": 4,
-        "execution_time": 0.6299388408660889,
+        "execution_time": 0.6607182025909424,
         "energy": -5.410471520764756
     },
     {
         "iterations": 150,
         "max_bond_dim": 5,
-        "execution_time": 0.6475908756256104,
+        "execution_time": 0.6267719268798828,
         "energy": -5.410471520764756
     },
     {
         "iterations": 150,
         "max_bond_dim": 10,
-        "execution_time": 0.6454079151153564,
+        "execution_time": 0.6224229335784912,
         "energy": -5.410471520764756
     }
 ]
