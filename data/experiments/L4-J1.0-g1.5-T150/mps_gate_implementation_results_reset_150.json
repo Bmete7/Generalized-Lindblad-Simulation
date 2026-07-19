@@ -1,0 +1,98 @@
+[
+    {
+        "iterations": 10,
+        "max_bond_dim": 5,
+        "execution_time": 0.10291790962219238,
+        "energy": -4.506989232433894
+    },
+    {
+        "iterations": 10,
+        "max_bond_dim": 10,
+        "execution_time": 0.0835881233215332,
+        "energy": -5.448098796675511
+    },
+    {
+        "iterations": 10,
+        "max_bond_dim": 50,
+        "execution_time": 0.11736297607421875,
+        "energy": -5.550491280356717
+    },
+    {
+        "iterations": 10,
+        "max_bond_dim": 100,
+        "execution_time": 0.13248682022094727,
+        "energy": -5.550491282848428
+    },
+    {
+        "iterations": 50,
+        "max_bond_dim": 5,
+        "execution_time": 0.9079620838165283,
+        "energy": -4.601541476045474
+    },
+    {
+        "iterations": 50,
+        "max_bond_dim": 10,
+        "execution_time": 1.118750810623169,
+        "energy": -6.098054962747046
+    },
+    {
+        "iterations": 50,
+        "max_bond_dim": 50,
+        "execution_time": 8.470596075057983,
+        "energy": -6.454388726447127
+    },
+    {
+        "iterations": 50,
+        "max_bond_dim": 100,
+        "execution_time": 55.64676880836487,
+        "energy": -6.455175072922393
+    },
+    {
+        "iterations": 100,
+        "max_bond_dim": 5,
+        "execution_time": 4.828004837036133,
+        "energy": -4.533511461016823
+    },
+    {
+        "iterations": 100,
+        "max_bond_dim": 10,
+        "execution_time": 6.458101987838745,
+        "energy": -6.052138568914231
+    },
+    {
+        "iterations": 100,
+        "max_bond_dim": 50,
+        "execution_time": 57.003068923950195,
+        "energy": -6.48842642702788
+    },
+    {
+        "iterations": 100,
+        "max_bond_dim": 100,
+        "execution_time": 274.0589110851288,
+        "energy": -6.490236507831962
+    },
+    {
+        "iterations": 150,
+        "max_bond_dim": 5,
+        "execution_time": 8.05837082862854,
+        "energy": -4.470232915922415
+    },
+    {
+        "iterations": 150,
+        "max_bond_dim": 10,
+        "execution_time": 10.015339851379395,
+        "energy": -6.002814085487911
+    },
+    {
+        "iterations": 150,
+        "max_bond_dim": 50,
+        "execution_time": 101.09956502914429,
+        "energy": -6.488346048501635
+    },
+    {
+        "iterations": 150,
+        "max_bond_dim": 100,
+        "execution_time": 598.9920148849487,
+        "energy": -6.490994627649968
+    }
+]

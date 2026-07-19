@@ -11,7 +11,7 @@
     "blockingFactor": 1
   },
   "parameters": {
-    "nQubits": 90,
+    "nQubits": 150,
     "gateTimes": {
       "none": 0.06,
       "rx": 0.06,
@@ -43,7 +43,7 @@
       "p": 1.0,
       "t": 1.0,
       "cp": 1.0,
-      "cz": 0.9999,
+      "cz": 1,
       "ccz": 0.999,
       "cccz": 0.999,
       "ccccz": 0.999,
@@ -54,7 +54,8 @@
       "u2": 0.995,
       "s": 0.995,
       "tdg": 0.995,
-      "z": 1.0
+      "z": 1.0,
+      "swap": 1
     },
     "decoherenceTimes": {
       "t1": 1000000000000,

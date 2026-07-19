@@ -1,0 +1,695 @@
+name: "Hybrid_rubidium"
+movement {
+	max_speed: 5.000000
+}
+time {
+	load: 0.200000
+	store: 0.200000
+	rz: 0.060000
+	ry: 0.060000
+	cz: 0.060000
+	unit: "us"
+}
+distance {
+	interaction: 6.000000
+	unit: "um"
+}
+zone hybrid {
+	from: (-3.000000, -3.000000)
+	to: (48.000000, 48.000000) 
+}
+trap trap0 {
+	position: (0.000000, 0.000000)
+}
+trap trap15 {
+	position: (0.000000, 3.000000)
+}
+trap trap30 {
+	position: (0.000000, 6.000000)
+}
+trap trap45 {
+	position: (0.000000, 9.000000)
+}
+trap trap60 {
+	position: (0.000000, 12.000000)
+}
+trap trap75 {
+	position: (0.000000, 15.000000)
+}
+trap trap90 {
+	position: (0.000000, 18.000000)
+}
+trap trap105 {
+	position: (0.000000, 21.000000)
+}
+trap trap120 {
+	position: (0.000000, 24.000000)
+}
+trap trap135 {
+	position: (0.000000, 27.000000)
+}
+trap trap150 {
+	position: (0.000000, 30.000000)
+}
+trap trap165 {
+	position: (0.000000, 33.000000)
+}
+trap trap180 {
+	position: (0.000000, 36.000000)
+}
+trap trap195 {
+	position: (0.000000, 39.000000)
+}
+trap trap210 {
+	position: (0.000000, 42.000000)
+}
+trap trap1 {
+	position: (3.000000, 0.000000)
+}
+trap trap16 {
+	position: (3.000000, 3.000000)
+}
+trap trap31 {
+	position: (3.000000, 6.000000)
+}
+trap trap46 {
+	position: (3.000000, 9.000000)
+}
+trap trap61 {
+	position: (3.000000, 12.000000)
+}
+trap trap76 {
+	position: (3.000000, 15.000000)
+}
+trap trap91 {
+	position: (3.000000, 18.000000)
+}
+trap trap106 {
+	position: (3.000000, 21.000000)
+}
+trap trap121 {
+	position: (3.000000, 24.000000)
+}
+trap trap136 {
+	position: (3.000000, 27.000000)
+}
+trap trap151 {
+	position: (3.000000, 30.000000)
+}
+trap trap166 {
+	position: (3.000000, 33.000000)
+}
+trap trap181 {
+	position: (3.000000, 36.000000)
+}
+trap trap196 {
+	position: (3.000000, 39.000000)
+}
+trap trap211 {
+	position: (3.000000, 42.000000)
+}
+trap trap2 {
+	position: (6.000000, 0.000000)
+}
+trap trap17 {
+	position: (6.000000, 3.000000)
+}
+trap trap32 {
+	position: (6.000000, 6.000000)
+}
+trap trap47 {
+	position: (6.000000, 9.000000)
+}
+trap trap62 {
+	position: (6.000000, 12.000000)
+}
+trap trap77 {
+	position: (6.000000, 15.000000)
+}
+trap trap92 {
+	position: (6.000000, 18.000000)
+}
+trap trap107 {
+	position: (6.000000, 21.000000)
+}
+trap trap122 {
+	position: (6.000000, 24.000000)
+}
+trap trap137 {
+	position: (6.000000, 27.000000)
+}
+trap trap152 {
+	position: (6.000000, 30.000000)
+}
+trap trap167 {
+	position: (6.000000, 33.000000)
+}
+trap trap182 {
+	position: (6.000000, 36.000000)
+}
+trap trap197 {
+	position: (6.000000, 39.000000)
+}
+trap trap212 {
+	position: (6.000000, 42.000000)
+}
+trap trap3 {
+	position: (9.000000, 0.000000)
+}
+trap trap18 {
+	position: (9.000000, 3.000000)
+}
+trap trap33 {
+	position: (9.000000, 6.000000)
+}
+trap trap48 {
+	position: (9.000000, 9.000000)
+}
+trap trap63 {
+	position: (9.000000, 12.000000)
+}
+trap trap78 {
+	position: (9.000000, 15.000000)
+}
+trap trap93 {
+	position: (9.000000, 18.000000)
+}
+trap trap108 {
+	position: (9.000000, 21.000000)
+}
+trap trap123 {
+	position: (9.000000, 24.000000)
+}
+trap trap138 {
+	position: (9.000000, 27.000000)
+}
+trap trap153 {
+	position: (9.000000, 30.000000)
+}
+trap trap168 {
+	position: (9.000000, 33.000000)
+}
+trap trap183 {
+	position: (9.000000, 36.000000)
+}
+trap trap198 {
+	position: (9.000000, 39.000000)
+}
+trap trap213 {
+	position: (9.000000, 42.000000)
+}
+trap trap4 {
+	position: (12.000000, 0.000000)
+}
+trap trap19 {
+	position: (12.000000, 3.000000)
+}
+trap trap34 {
+	position: (12.000000, 6.000000)
+}
+trap trap49 {
+	position: (12.000000, 9.000000)
+}
+trap trap64 {
+	position: (12.000000, 12.000000)
+}
+trap trap79 {
+	position: (12.000000, 15.000000)
+}
+trap trap94 {
+	position: (12.000000, 18.000000)
+}
+trap trap109 {
+	position: (12.000000, 21.000000)
+}
+trap trap124 {
+	position: (12.000000, 24.000000)
+}
+trap trap139 {
+	position: (12.000000, 27.000000)
+}
+trap trap154 {
+	position: (12.000000, 30.000000)
+}
+trap trap169 {
+	position: (12.000000, 33.000000)
+}
+trap trap184 {
+	position: (12.000000, 36.000000)
+}
+trap trap199 {
+	position: (12.000000, 39.000000)
+}
+trap trap214 {
+	position: (12.000000, 42.000000)
+}
+trap trap5 {
+	position: (15.000000, 0.000000)
+}
+trap trap20 {
+	position: (15.000000, 3.000000)
+}
+trap trap35 {
+	position: (15.000000, 6.000000)
+}
+trap trap50 {
+	position: (15.000000, 9.000000)
+}
+trap trap65 {
+	position: (15.000000, 12.000000)
+}
+trap trap80 {
+	position: (15.000000, 15.000000)
+}
+trap trap95 {
+	position: (15.000000, 18.000000)
+}
+trap trap110 {
+	position: (15.000000, 21.000000)
+}
+trap trap125 {
+	position: (15.000000, 24.000000)
+}
+trap trap140 {
+	position: (15.000000, 27.000000)
+}
+trap trap155 {
+	position: (15.000000, 30.000000)
+}
+trap trap170 {
+	position: (15.000000, 33.000000)
+}
+trap trap185 {
+	position: (15.000000, 36.000000)
+}
+trap trap200 {
+	position: (15.000000, 39.000000)
+}
+trap trap215 {
+	position: (15.000000, 42.000000)
+}
+trap trap6 {
+	position: (18.000000, 0.000000)
+}
+trap trap21 {
+	position: (18.000000, 3.000000)
+}
+trap trap36 {
+	position: (18.000000, 6.000000)
+}
+trap trap51 {
+	position: (18.000000, 9.000000)
+}
+trap trap66 {
+	position: (18.000000, 12.000000)
+}
+trap trap81 {
+	position: (18.000000, 15.000000)
+}
+trap trap96 {
+	position: (18.000000, 18.000000)
+}
+trap trap111 {
+	position: (18.000000, 21.000000)
+}
+trap trap126 {
+	position: (18.000000, 24.000000)
+}
+trap trap141 {
+	position: (18.000000, 27.000000)
+}
+trap trap156 {
+	position: (18.000000, 30.000000)
+}
+trap trap171 {
+	position: (18.000000, 33.000000)
+}
+trap trap186 {
+	position: (18.000000, 36.000000)
+}
+trap trap201 {
+	position: (18.000000, 39.000000)
+}
+trap trap216 {
+	position: (18.000000, 42.000000)
+}
+trap trap7 {
+	position: (21.000000, 0.000000)
+}
+trap trap22 {
+	position: (21.000000, 3.000000)
+}
+trap trap37 {
+	position: (21.000000, 6.000000)
+}
+trap trap52 {
+	position: (21.000000, 9.000000)
+}
+trap trap67 {
+	position: (21.000000, 12.000000)
+}
+trap trap82 {
+	position: (21.000000, 15.000000)
+}
+trap trap97 {
+	position: (21.000000, 18.000000)
+}
+trap trap112 {
+	position: (21.000000, 21.000000)
+}
+trap trap127 {
+	position: (21.000000, 24.000000)
+}
+trap trap142 {
+	position: (21.000000, 27.000000)
+}
+trap trap157 {
+	position: (21.000000, 30.000000)
+}
+trap trap172 {
+	position: (21.000000, 33.000000)
+}
+trap trap187 {
+	position: (21.000000, 36.000000)
+}
+trap trap202 {
+	position: (21.000000, 39.000000)
+}
+trap trap217 {
+	position: (21.000000, 42.000000)
+}
+trap trap8 {
+	position: (24.000000, 0.000000)
+}
+trap trap23 {
+	position: (24.000000, 3.000000)
+}
+trap trap38 {
+	position: (24.000000, 6.000000)
+}
+trap trap53 {
+	position: (24.000000, 9.000000)
+}
+trap trap68 {
+	position: (24.000000, 12.000000)
+}
+trap trap83 {
+	position: (24.000000, 15.000000)
+}
+trap trap98 {
+	position: (24.000000, 18.000000)
+}
+trap trap113 {
+	position: (24.000000, 21.000000)
+}
+trap trap128 {
+	position: (24.000000, 24.000000)
+}
+trap trap143 {
+	position: (24.000000, 27.000000)
+}
+trap trap158 {
+	position: (24.000000, 30.000000)
+}
+trap trap173 {
+	position: (24.000000, 33.000000)
+}
+trap trap188 {
+	position: (24.000000, 36.000000)
+}
+trap trap203 {
+	position: (24.000000, 39.000000)
+}
+trap trap218 {
+	position: (24.000000, 42.000000)
+}
+trap trap9 {
+	position: (27.000000, 0.000000)
+}
+trap trap24 {
+	position: (27.000000, 3.000000)
+}
+trap trap39 {
+	position: (27.000000, 6.000000)
+}
+trap trap54 {
+	position: (27.000000, 9.000000)
+}
+trap trap69 {
+	position: (27.000000, 12.000000)
+}
+trap trap84 {
+	position: (27.000000, 15.000000)
+}
+trap trap99 {
+	position: (27.000000, 18.000000)
+}
+trap trap114 {
+	position: (27.000000, 21.000000)
+}
+trap trap129 {
+	position: (27.000000, 24.000000)
+}
+trap trap144 {
+	position: (27.000000, 27.000000)
+}
+trap trap159 {
+	position: (27.000000, 30.000000)
+}
+trap trap174 {
+	position: (27.000000, 33.000000)
+}
+trap trap189 {
+	position: (27.000000, 36.000000)
+}
+trap trap204 {
+	position: (27.000000, 39.000000)
+}
+trap trap219 {
+	position: (27.000000, 42.000000)
+}
+trap trap10 {
+	position: (30.000000, 0.000000)
+}
+trap trap25 {
+	position: (30.000000, 3.000000)
+}
+trap trap40 {
+	position: (30.000000, 6.000000)
+}
+trap trap55 {
+	position: (30.000000, 9.000000)
+}
+trap trap70 {
+	position: (30.000000, 12.000000)
+}
+trap trap85 {
+	position: (30.000000, 15.000000)
+}
+trap trap100 {
+	position: (30.000000, 18.000000)
+}
+trap trap115 {
+	position: (30.000000, 21.000000)
+}
+trap trap130 {
+	position: (30.000000, 24.000000)
+}
+trap trap145 {
+	position: (30.000000, 27.000000)
+}
+trap trap160 {
+	position: (30.000000, 30.000000)
+}
+trap trap175 {
+	position: (30.000000, 33.000000)
+}
+trap trap190 {
+	position: (30.000000, 36.000000)
+}
+trap trap205 {
+	position: (30.000000, 39.000000)
+}
+trap trap220 {
+	position: (30.000000, 42.000000)
+}
+trap trap11 {
+	position: (33.000000, 0.000000)
+}
+trap trap26 {
+	position: (33.000000, 3.000000)
+}
+trap trap41 {
+	position: (33.000000, 6.000000)
+}
+trap trap56 {
+	position: (33.000000, 9.000000)
+}
+trap trap71 {
+	position: (33.000000, 12.000000)
+}
+trap trap86 {
+	position: (33.000000, 15.000000)
+}
+trap trap101 {
+	position: (33.000000, 18.000000)
+}
+trap trap116 {
+	position: (33.000000, 21.000000)
+}
+trap trap131 {
+	position: (33.000000, 24.000000)
+}
+trap trap146 {
+	position: (33.000000, 27.000000)
+}
+trap trap161 {
+	position: (33.000000, 30.000000)
+}
+trap trap176 {
+	position: (33.000000, 33.000000)
+}
+trap trap191 {
+	position: (33.000000, 36.000000)
+}
+trap trap206 {
+	position: (33.000000, 39.000000)
+}
+trap trap221 {
+	position: (33.000000, 42.000000)
+}
+trap trap12 {
+	position: (36.000000, 0.000000)
+}
+trap trap27 {
+	position: (36.000000, 3.000000)
+}
+trap trap42 {
+	position: (36.000000, 6.000000)
+}
+trap trap57 {
+	position: (36.000000, 9.000000)
+}
+trap trap72 {
+	position: (36.000000, 12.000000)
+}
+trap trap87 {
+	position: (36.000000, 15.000000)
+}
+trap trap102 {
+	position: (36.000000, 18.000000)
+}
+trap trap117 {
+	position: (36.000000, 21.000000)
+}
+trap trap132 {
+	position: (36.000000, 24.000000)
+}
+trap trap147 {
+	position: (36.000000, 27.000000)
+}
+trap trap162 {
+	position: (36.000000, 30.000000)
+}
+trap trap177 {
+	position: (36.000000, 33.000000)
+}
+trap trap192 {
+	position: (36.000000, 36.000000)
+}
+trap trap207 {
+	position: (36.000000, 39.000000)
+}
+trap trap222 {
+	position: (36.000000, 42.000000)
+}
+trap trap13 {
+	position: (39.000000, 0.000000)
+}
+trap trap28 {
+	position: (39.000000, 3.000000)
+}
+trap trap43 {
+	position: (39.000000, 6.000000)
+}
+trap trap58 {
+	position: (39.000000, 9.000000)
+}
+trap trap73 {
+	position: (39.000000, 12.000000)
+}
+trap trap88 {
+	position: (39.000000, 15.000000)
+}
+trap trap103 {
+	position: (39.000000, 18.000000)
+}
+trap trap118 {
+	position: (39.000000, 21.000000)
+}
+trap trap133 {
+	position: (39.000000, 24.000000)
+}
+trap trap148 {
+	position: (39.000000, 27.000000)
+}
+trap trap163 {
+	position: (39.000000, 30.000000)
+}
+trap trap178 {
+	position: (39.000000, 33.000000)
+}
+trap trap193 {
+	position: (39.000000, 36.000000)
+}
+trap trap208 {
+	position: (39.000000, 39.000000)
+}
+trap trap223 {
+	position: (39.000000, 42.000000)
+}
+trap trap14 {
+	position: (42.000000, 0.000000)
+}
+trap trap29 {
+	position: (42.000000, 3.000000)
+}
+trap trap44 {
+	position: (42.000000, 6.000000)
+}
+trap trap59 {
+	position: (42.000000, 9.000000)
+}
+trap trap74 {
+	position: (42.000000, 12.000000)
+}
+trap trap89 {
+	position: (42.000000, 15.000000)
+}
+trap trap104 {
+	position: (42.000000, 18.000000)
+}
+trap trap119 {
+	position: (42.000000, 21.000000)
+}
+trap trap134 {
+	position: (42.000000, 24.000000)
+}
+trap trap149 {
+	position: (42.000000, 27.000000)
+}
+trap trap164 {
+	position: (42.000000, 30.000000)
+}
+trap trap179 {
+	position: (42.000000, 33.000000)
+}
+trap trap194 {
+	position: (42.000000, 36.000000)
+}
+trap trap209 {
+	position: (42.000000, 39.000000)
+}
+trap trap224 {
+	position: (42.000000, 42.000000)
+}

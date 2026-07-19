@@ -2,7 +2,7 @@
 """
 Test Lindblad based method for ground state preparation for TFIM-4 model.
 """
-
+import time
 import sys
 
 print("Python version:", sys.version)
@@ -21,13 +21,13 @@ from qutip import Qobj, mesolve
 
 from lindbladian_simulation.lindblad import LindbladSimulator
 from tfim4_operator import TFIM4Operator
-from utils import load_experiment_config
 from pathlib import Path
 import yaml
 from datetime import datetime
 
+
 ##### define model parameters #####
-L = 6  # system size
+L = 4  # system size
 J = 1.0  # spin zz interaction
 g = 1.4  # z magnetic field strength
 ##### define spin model
@@ -93,14 +93,25 @@ psi0 = psi0 / la.norm(psi0)
 print("|<psi0|psiGS>| = ", np.abs(np.vdot(psi_GS, psi0)))
 
 
-# Exact simulation
-T = 200
-num_t = int(T)
-times = np.arange(num_t + 1) * (T / num_t)
+# Simulation parameters
+T = 60
+num_t_list = [30, 60]  # sweep over number of Trotter steps
+
+# Exact simulation — use finest grid (max num_t) for reference
+num_t_exact = max(num_t_list)
+times_exact = np.arange(num_t_exact + 1) * (T / num_t_exact)
 H_obj = Qobj(H_mat)
 rho_GS_obj = Qobj(np.outer(psi_GS, psi_GS.conj()))  # initial state
 lb.construct_jump_exact()  # construct Jump operator
-result = mesolve(H_obj, Qobj(psi0), times, [Qobj(lb.A_jump)], [H_obj, rho_GS_obj])
+print("here 1")
+
+start_time = time.time()
+result = mesolve(H_obj, Qobj(psi0), times_exact, [Qobj(lb.A_jump)], [H_obj, rho_GS_obj])
+end_time = time.time()
+duration_mesolve = end_time - start_time
+
+print(f"Exact simulation completed in {duration_mesolve:.2f} seconds.")
+
 avg_energy_e = result.expect[0]  # list of energy
 avg_pGS_e = result.expect[1]  # list of overlap
 
@@ -109,151 +120,213 @@ dilated_K = np.block([[zero_block, lb.A_jump.conj().T], [lb.A_jump, zero_block]]
 
 S_s = 5.0 / db  # Integral truncation
 M_s = int(5 / db / (2 * np.pi / (4 * a)))  # Integral stepsize
-num_segment = 1  # discrete segment
+num_segment = 2  # discrete segment
 num_rep = 1  # average repetition (used to recover \rho_n after tracing out)
 
-np.random.seed(seed=1)
-flip_dice = np.random.rand(
-    num_t, num_rep
-)  # used for simulating tracing out in quantum circuit shape=(80, 1)
-
-
-########### Saving Data
-# define data collection path relative to the examples/ directory
+PLOT_DIR = "plots"
 data_root = Path().resolve() / "data/experiments"
-data_collection_path = data_root / f"L{L}-J{J}-g{g}"
-
-data_collection_path.mkdir(parents=True, exist_ok=True)
-
-metadata = {
-    "L": L,
-    "J": J,
-    "g": g,
-    "T": T,
-    "timestamp": datetime.now().isoformat(),
-    "Ground state energy": float(E_GS[0]),
-    "Energy gap": float(gap),
-    "description": "TFIM ground state calculation",
-}
-
-with open(data_collection_path / "metadata.yaml", "w") as f:
-    yaml.safe_dump(metadata, f)
-
-print("Metadata saved.")
-
-np.save(f"{data_collection_path}/psi0.npy", psi0)
-np.save(f"{data_collection_path}/psi_GS.npy", psi_GS)
-np.save(f"{data_collection_path}/hamiltonian.npy", H_mat)
-print(data_collection_path)
 
 
-(
-    times_l,
-    avg_energy_l,
-    avg_pGS_l,
-    avg_energy_l_op,
-    avg_pGS_l_op,
-    time_H_l,
-    rho_all_l,
-    all_gates,
-) = lb.Lindblad_simulation(
-    T,
-    num_t,
-    num_segment,
-    psi0,
-    num_rep,
-    S_s,
-    M_s,
-    str(data_collection_path),
-    psi_GS,
-    intorder=2,
-    flip_dice=flip_dice,
-)
-experiment = {"L": L, "J": J, "g": g, "T": T}
-lb_operator = TFIM4Operator(psi0, psi_GS, experiment)
-psi_final, fidelity_list = lb_operator.apply_operator(flip_dice=flip_dice)
-print(experiment)
-print(psi_GS)
-print(psi0)
+def save(fig, name, data_collection_path):
+    path = os.path.join(data_collection_path, name)
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    print(f"Saved plot: {path}")
 
-# num_segment = 2  # discrete segment
-# num_rep = 1  # average repetition (used to recover \rho_n after tracing out)
-# times_l2, avg_energy_l2, avg_pGS_l2, time_H_l2, rho_all_l2, all_gates2 = (
-#     lb.Lindblad_simulation(
-#         T, num_t, num_segment, psi0, num_rep, S_s, M_s, psi_GS, intorder=2
-#     )
-# )
 
 # ===================================================================================================
-plt.figure(figsize=(12, 10))
+# Run simulation for every num_t and collect results
+# ===================================================================================================
+all_results = {}  # keyed by num_t
+
+for num_t in num_t_list:
+    print(f"\n{'='*60}")
+    print(f"Running simulation for num_t = {num_t}")
+    print(f"{'='*60}")
+
+    ########### Saving Data
+    data_collection_path = data_root / f"L{L}-J{J}-g{g}-T{T}-rep{num_t}"
+    data_collection_path.mkdir(parents=True, exist_ok=True)
+
+    metadata = {
+        "L": L,
+        "rows": rows,
+        "cols": cols,
+        "J": J,
+        "g": g,
+        "T": T,
+        "num_t": num_t,
+        "timestamp": datetime.now().isoformat(),
+        "Ground state energy": float(E_GS[0]),
+        "Energy gap": float(gap),
+        "description": "2D TFIM ground state calculation",
+    }
+
+    with open(data_collection_path / "metadata.yaml", "w") as f:
+        yaml.safe_dump(metadata, f)
+
+    np.save(f"{data_collection_path}/psi0.npy", psi0)
+    np.save(f"{data_collection_path}/psi_GS.npy", psi_GS)
+    np.save(f"{data_collection_path}/hamiltonian.npy", H_mat)
+
+    np.random.seed(seed=1)
+    flip_dice = np.random.rand(num_t, num_rep)
+    start = time.time()
+    (
+        times_l,
+        avg_energy_l,
+        avg_pGS_l,
+        avg_energy_l_op,
+        avg_pGS_l_op,
+        time_H_l,
+        rho_all_l,
+        all_gates,
+    ) = lb.Lindblad_simulation(
+        T,
+        num_t,
+        num_segment,
+        psi0,
+        num_rep,
+        S_s,
+        M_s,
+        str(data_collection_path),
+        psi_GS,
+        intorder=2,
+        flip_dice=flip_dice,
+    )
+    end = time.time()
+    duration_lindblad = end - start
+    print(f"Lindblad simulation completed in {duration_lindblad:.2f} seconds")
+    experiment = {"L": L, "J": J, "g": g, "T": T, "num_t": num_t}
+    lb_operator = TFIM4Operator(psi0, psi_GS, experiment)
+    psi_final, fidelity_list = lb_operator.apply_operator(flip_dice=flip_dice)
+
+    print(f"num_t={num_t}: avg_energy_l[-1]={min(avg_energy_l):.6f}")
+
+    all_results[num_t] = {
+        "times_l": times_l,
+        "avg_energy_l": avg_energy_l,
+        "avg_pGS_l": avg_pGS_l,
+        "fidelity_list": fidelity_list,
+    }
+
+
+# ===================================================================================================
+# Combined plots — all num_t values on the same axes
+# ===================================================================================================
+colors = plt.cm.plasma(np.linspace(0.1, 0.85, len(num_t_list)))
+
+# --- Energy convergence ---
+fig = plt.figure(figsize=(12, 10))
 plt.plot(
-    times, avg_energy_e, "g-", label="Lindblad (exact)", linewidth=3, markersize=10
-)
-# plt.plot(
-#     times_l,
-#     avg_energy_l_op,
-#     "b--",
-#     label=r"Lindblad $(\tau=1,r=2)$",
-#     linewidth=1.5,
-#     markersize=10,
-# )
-plt.plot(
-    times_l,
-    avg_energy_l,
-    "r--",
-    label=r"Lindblad $(\tau=1,r=1)$",
-    linewidth=1.5,
+    times_exact,
+    avg_energy_e,
+    "g-",
+    label="Lindblad (exact)",
+    linewidth=3,
     markersize=10,
 )
-
+for color, num_t in zip(colors, num_t_list):
+    r = all_results[num_t]
+    plt.plot(
+        r["times_l"],
+        r["avg_energy_l"],
+        "--",
+        marker="x",
+        color=color,
+        label=f"$Δt={T/num_t}$",
+        linewidth=1.5,
+    )
 plt.plot(
-    times,
-    np.ones_like(times) * E_GS,
-    "p-",
+    times_exact,
+    np.ones_like(times_exact) * E_GS,
+    "k-",
     label=r"$\lambda_0$",
     linewidth=1.5,
-    markersize=10,
 )
-plt.legend()
 plt.xlabel("time", fontsize=25)
-plt.ylabel(r"$<E>$", fontsize=25)
+plt.ylabel(r"$\langle E \rangle$", fontsize=25)
 plt.xticks(fontsize=25)
 plt.yticks(fontsize=25)
-plt.legend(fontsize=30)
+plt.legend(fontsize=20)
+plt.tight_layout()
 plt.show()
+save(fig, "energy_convergence.png", data_collection_path)
 
-# ===================================================================================================
-plt.figure(figsize=(12, 10))
-plt.plot(times, avg_pGS_e, "g-", label=r"Lindblad (exact)", linewidth=3, markersize=20)
+# --- Energy convergence vs step index (each curve terminates at its own num_t) ---
+fig_steps = plt.figure(figsize=(12, 10))
+for color, num_t in zip(colors, num_t_list):
+    r = all_results[num_t]
+    steps = np.arange(len(r["avg_energy_l"]))
+    plt.plot(
+        steps,
+        r["avg_energy_l"],
+        "--",
+        marker="x",
+        color=color,
+        label=rf"$N_t={num_t}$",
+        linewidth=1.5,
+        markersize=6,
+    )
+plt.axhline(
+    y=float(E_GS), color="k", linestyle="-", linewidth=1.5, label=r"$\lambda_0$"
+)
+plt.xlabel("step index", fontsize=25)
+plt.ylabel(r"$\langle E \rangle$", fontsize=25)
+plt.xticks(fontsize=25)
+plt.yticks(fontsize=25)
+plt.legend(fontsize=20)
+plt.tight_layout()
+plt.show()
+save(fig_steps, "energy_convergence_vs_steps.png", data_collection_path)
+
+# --- Fidelity convergence ---
+# fig2 = plt.figure(figsize=(12, 10))
 # plt.plot(
-#     times_l,
-#     avg_pGS_l_op,
-#     "b--",
-#     label=r"Lindblad $(\tau=1,r=1)$ operator",
-#     linewidth=1.5,
+#     times_exact,
+#     avg_pGS_e,
+#     "g-",
+#     label="Lindblad (exact)",
+#     linewidth=3,
 #     markersize=10,
 # )
-plt.plot(
-    times_l,
-    avg_pGS_l,
-    "r--",
-    label=r"Lindblad $(\tau=1,r=1)$",
-    linewidth=1.5,
-    markersize=10,
-)
-plt.plot(
-    times_l,
-    fidelity_list,
-    "y--",
-    marker="o",
-    label=r"Lindblad Operator Simulation unitary",
-    linewidth=1.5,
-    markersize=10,
-)
-plt.legend()
+# for color, num_t in zip(colors, num_t_list):
+#     r = all_results[num_t]
+#     plt.plot(
+#         r["times_l"],
+#         r["avg_pGS_l"],
+#         "--",
+#         color=color,
+#         label=rf"$N_t={num_t}$",
+#         linewidth=1.5,
+#     )
+# plt.xlabel("time", fontsize=25)
+# plt.ylabel(r"$\langle p_0 \rangle$", fontsize=25)
+# plt.xticks(fontsize=25)
+# plt.yticks(fontsize=25)
+# plt.legend(fontsize=20, loc="lower right")
+# plt.tight_layout()
+# plt.show()
+# save(fig2, "fidelity_convergence.png", data_collection_path)
+
+# --- Operator-unitary fidelity ---
+fig3 = plt.figure(figsize=(12, 10))
+for color, num_t in zip(colors, num_t_list):
+    r = all_results[num_t]
+    plt.plot(
+        r["times_l"],
+        r["fidelity_list"],
+        "--",
+        marker="o",
+        color=color,
+        label=rf"$N_t={num_t}$",
+        linewidth=1.5,
+        markersize=5,
+    )
 plt.xlabel("time", fontsize=25)
-plt.ylabel(r"$<p0>$", fontsize=25)
+plt.ylabel(r"Fidelity (unitary operator)", fontsize=25)
 plt.xticks(fontsize=25)
 plt.yticks(fontsize=25)
-plt.legend(fontsize=30, loc="lower right")
+plt.legend(fontsize=20, loc="lower right")
+plt.tight_layout()
 plt.show()
+save(fig3, "operator_fidelity_convergence.png", data_collection_path)

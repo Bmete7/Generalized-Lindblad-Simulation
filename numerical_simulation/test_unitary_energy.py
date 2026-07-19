@@ -26,9 +26,9 @@ def return_data_collection_path(experiment: dict):
     g = experiment["g"]
     T = experiment["T"]
     # data_collection_path = (
-    #     data_root / f"L{L}-J{J}-g{g}-T{T}"
+    #     data_root / f"L{L}-J{J}-g{g}-T{T}-T{T}"
     # )  # but save each iteration to one of the fixed ones, for easier plot generation
-    data_collection_path = data_root / f"L{L}-J{J}-g{g}"
+    data_collection_path = data_root / f"L{L}-J{J}-g{g}-T{T}"
     return data_collection_path
 
 
@@ -46,7 +46,7 @@ def generate_all_pickled_K(data_path: str):
 
 
 # Experiment parameters
-experiment = {"L": 4, "J": 1.0, "g": 1.4, "T": 200}
+experiment = {"L": 4, "J": 1.0, "g": 1.5, "T": 150}
 
 
 # Number of random states to test
@@ -58,9 +58,10 @@ def load_hamiltonian(experiment):
     L = experiment["L"]
     J = experiment["J"]
     g = experiment["g"]
+    T = experiment["T"]
 
     data_root = Path().resolve() / "data/experiments"
-    data_collection_path = data_root / f"L{L}-J{J}-g{g}"
+    data_collection_path = data_root / f"L{L}-J{J}-g{g}-T{T}"
 
     hamiltonian_path = data_collection_path / "hamiltonian.npy"
     psi0_path = data_collection_path / "psi0.npy"
@@ -112,79 +113,55 @@ def generate_random_states(n_states, dim, seed=5):
 
 
 def main():
-    print("=" * 70)
-    print("Testing Unitary Energy Decrease")
-    print("=" * 70)
 
-    # Load Hamiltonian
     print("\n1. Loading Hamiltonian...")
     H, psi_GS, psi_0 = load_hamiltonian(experiment)
 
-    # Load dilated unitaries
     print("\n2. Loading dilated unitaries...")
     data_collection_path = return_data_collection_path(experiment)
     path = generate_all_pickled_K(str(data_collection_path))
 
-    print(f"   Loading from: {path}")
     dilated_unitary = np.load(path, allow_pickle=True)
     print(f"   Number of unitaries available: {len(dilated_unitary)}")
-    print(f"   Unitary shape: {dilated_unitary[1].shape}")
 
-    # Get first unitary
-    U_0 = dilated_unitary[0]
-    U_1 = dilated_unitary[1]
-
-    # Generate random states
     print(f"\n3. Generating {X} random initial states...")
     dim = H.shape[0]
     random_states = generate_random_states(X, dim)
 
-    # Also include the given psi_0 and psi_GS for comparison
-    all_states = [("psi_0 (given)", psi_0)] + [
+    all_states = [("psi_0 (given)", psi_0), ("psi_GS (given)", psi_GS)] + [
         (f"random_{i+1}", state) for i, state in enumerate(random_states)
     ]
 
-    # Test each state
     print(f"\n4. Testing unitary application on {len(all_states)} states...")
     print("=" * 70)
 
     results = []
 
     for name, psi in all_states:
-        if name != "random_82":
-            pass
-        # Normalize to be sure
         psi_normalized = psi / la.norm(psi)
 
         # Calculate energy before
         E_before = calculate_expectation_value(psi_normalized, H)
 
-        # Apply unitary
-        # psi_after = la.expm(-1j * np.kron(np.eye(2), H) * 0.01) @ np.kron(
-        #     np.array([1, 0]), psi_normalized
-        # )
-
-        psi_after = psi_normalized.copy()
         psi_1 = dilated_unitary[0] @ np.kron(np.array([1, 0]), psi_normalized.copy())
 
-        for udx, U in enumerate(dilated_unitary):
-            if udx == 0:
-                continue
-            psi_2 = U @ psi_1.copy()
-            if udx % 2 == 0:
-                psi_1 = psi_2.copy().reshape(2, -1)
-                psi_1 = psi_1.copy()[0]
-                psi_1 = psi_1.copy() / la.norm(psi_1.copy())
-                psi_1 = np.kron(np.array([1, 0]), psi_1.copy())
-
-        # psi_after = psi_after.reshape(2, -1)
-        # psi_after = psi_after[0]
-        # # Calculate energy after
         psi_1 = psi_1.copy().reshape(2, -1)
         psi_1 = psi_1.copy()[0]
         psi_1 = psi_1.copy() / la.norm(psi_1.copy())
-        # # Normalize after (should already be normalized, but just in case)
-        # psi_after = psi_after / la.norm(psi_after)
+
+        rest_unitaries = dilated_unitary[1:].copy()
+        for udx, U in enumerate(rest_unitaries):
+            if udx % 2 == 0:
+                psi_1 = np.kron(np.array([1, 0]), psi_1.copy())
+
+            psi_2 = U @ psi_1.copy()
+            if udx % 2 == 1:
+                psi_1 = psi_2.copy().reshape(2, -1)
+                psi_1 = psi_1.copy()[0]
+                psi_1 = psi_1.copy() / la.norm(psi_1.copy())
+
+        # Calculate norm of psi_1
+        # norm_psi_1 = la.norm(psi_1)
         E_after = calculate_expectation_value(psi_1, H)
         # Calculate change
         delta_E = E_after - E_before
@@ -278,7 +255,7 @@ def plot_results(results, E_ground):
     ax2.set_title("Energy Change After Applying U₀", fontsize=14, fontweight="bold")
     ax2.set_xticks(x)
     ax2.set_xticklabels(names, rotation=45, ha="right", fontsize=8)
-    ax2.set_ylim(-0.5, 0.5)
+    ax2.set_ylim(-6, 0.5)
     ax2.grid(True, alpha=0.3)
 
     plt.tight_layout()

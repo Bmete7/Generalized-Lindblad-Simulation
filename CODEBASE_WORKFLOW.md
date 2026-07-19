@@ -38,7 +38,7 @@ Lindblad_simulation/
 │
 ├── data/                                      # Experimental results
 │   └── experiments/                          # Organized by experiment parameters
-│       └── L{L}-J{J}-g{g}/              # e.g., L4-J1.0-g1.2-T150/
+│       └── L{L}-J{J}-g{g}-T{T}/              # e.g., L4-J1.0-g1.2-T150/
 │           ├── metadata.yaml                 # Experiment configuration
 │           ├── psi0.npy                      # Initial state
 │           ├── psi_GS.npy                    # Ground state
@@ -54,7 +54,7 @@ Lindblad_simulation/
 
 ## Workflow: Step-by-Step Execution Guide
 
-### **Phase 1: Generate Lindblad Operators** ✨ START HERE
+### **Phase 1: Generate Lindblad Operators** START HERE
 
 #### File: `numerical_simulation/tfim4.py`
 
@@ -104,7 +104,7 @@ python numerical_simulation/tfim4.py
 
 ---
 
-### **Phase 2: Run MPS-Based Gate Implementation** 🔬
+### **Phase 2: Run MPS-Based Gate Implementation** 
 
 The generated Lindblad operators can now be used in different MPS simulation modes:
 
@@ -112,7 +112,7 @@ The generated Lindblad operators can now be used in different MPS simulation mod
 
 **File**: `numerical_simulation/gate_implementation.py`
 
-**⚠️ Note**: This file currently uses old path structure and needs updating to use the new experiment-based paths.
+** Note**: This file currently uses old path structure and needs updating to use the new experiment-based paths.
 
 **Run Command**:
 ```bash
@@ -233,7 +233,7 @@ unitary_path = {data_collection_path}/dilated_unitaries.pickle
 
 ---
 
-### **Phase 3: Visualize Results** 📊
+### **Phase 3: Visualize Results** 
 
 #### File: `numerical_simulation/plot_tensor_network.py`
 
@@ -273,7 +273,7 @@ python numerical_simulation/plot_tensor_network.py
 
 ---
 
-### **Phase 4: Neutral Atom Circuit Mapping** (Optional) 🔬
+### **Phase 4: Neutral Atom Circuit Mapping** (Optional) 
 
 If you want to map the quantum circuits to neutral atom architectures:
 
@@ -321,7 +321,7 @@ If you want to map the quantum circuits to neutral atom architectures:
 
 1. **`return_data_collection_path(experiment: dict)`**
    - Constructs experiment directory path based on parameters
-   - Format: `data/experiments/L{L}-J{J}-g{g}/`
+   - Format: `data/experiments/L{L}-J{J}-g{g}-T{T}/`
    - Example: `data/experiments/L4-J1.0-g1.2/`
    - Returns: Path object
 
@@ -535,7 +535,7 @@ python numerical_simulation/plot_tensor_network.py
 
 ### **Important Notes**:
 
-⚠️ **Experiment Directory Matching**: 
+ **Experiment Directory Matching**: 
 - The `T` value in `tfim4.py` determines the experiment directory name
 - MPS scripts look for operators in `data/experiments/L4-J1.0-g1.2/`
 - The `iteration` parameter in MPS scripts should match an existing `T` directory
@@ -593,7 +593,7 @@ experiment = {"L": 4, "J": 1.0, "g": 1.2, "T": 150}
 ### **File Not Found Errors**:
 - Ensure `tfim4.py` has been run first to generate experiment directory
 - Check that experiment dict in MPS scripts matches existing directory
-- Verify `data/experiments/L{L}-J{J}-g{g}/` exists
+- Verify `data/experiments/L{L}-J{J}-g{g}-T{T}/` exists
 - Check for `dilated_unitaries.pickle` in experiment directory
 - Ensure `T` parameter matches between `tfim4.py` and MPS scripts
 
@@ -661,7 +661,7 @@ experiment = {"L": 4, "J": 1.0, "g": 1.2, "T": 150}
 ```
 tfim4.py
   ├── Imports: lindblad.py, tfim4_operator.py, utils.py
-  ├── Creates: data/experiments/L{L}-J{J}-g{g}/
+  ├── Creates: data/experiments/L{L}-J{J}-g{g}-T{T}/
   ├── Generates: metadata.yaml, psi0.npy, psi_GS.npy, dilated_unitaries.pickle
   └── Used by: ALL gate_implementation*.py files
 
@@ -690,7 +690,7 @@ mqt_hybridMap.ipynb
 utils.py
   ├── Provides: Path generation functions
   ├── Key function: return_data_collection_path(experiment)
-  └── Returns: Path to data/experiments/L{L}-J{J}-g{g}/
+  └── Returns: Path to data/experiments/L{L}-J{J}-g{g}-T{T}/
 ```
 
 ---

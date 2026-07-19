@@ -253,7 +253,7 @@ class LindbladSimulator:
         )  # extract the unitaries here of the full circuit, (e^-iHt/T e^-iKt/T)^T
 
         H = self.H_op  # shape=(16, 16)
-
+        tau_scaling = 2
         # Simulation parameter
         tau = T / num_t  # T= 80, num_t = 80
         time_series = np.arange(num_t + 1) * tau  # [0., 1., 2., ..., 80.]
@@ -263,6 +263,7 @@ class LindbladSimulator:
         )  # time step for integral discretization tau_s = 0.11580703270444591 S_s = 4.863895373589 M_s = 42
 
         eHtau = la.expm(-1j * tau * H)  # e^-iHtau where tau is 1
+        eHtau_scaled = la.expm(-1j * tau * tau_scaling * H)  # e^-iHtau where tau is 2
         self.eHt = la.expm(
             -1j * tau_s * self.H_op
         )  # short time Hamiltonian simulation shape=(16, 16)
@@ -319,25 +320,45 @@ class LindbladSimulator:
         rho_hist[:, :, 0] = np.outer(psi_all[:, 0], psi_all[:, 0].conj().T)
 
         for it in range(num_t):
-            psi_all = eHtau @ psi_all
-            all_gates.append(np.kron(np.identity(2), eHtau))
+            if it < 10:
+                psi_all = eHtau_scaled @ psi_all
+                all_gates.append(np.kron(np.identity(2), eHtau_scaled))
+                psi_all_ops = eHtau_scaled @ psi_all_ops
+                time_H[it + 1] = time_H[it] + tau * tau_scaling
+            else:
+                psi_all = eHtau @ psi_all
+                all_gates.append(np.kron(np.identity(2), eHtau))
+                psi_all_ops = eHtau @ psi_all_ops
+                time_H[it + 1] = time_H[it] + tau
 
-            psi_all_ops = eHtau @ psi_all_ops
-
-            time_H[it + 1] = time_H[it] + tau
-            psi_all, psi_all_ops, ops = self.step_Lindblad(
-                psi_all,
-                psi_all_ops,
-                tau,
-                num_t,
-                num_segment,
-                num_rep,
-                S_s,
-                M_s,
-                flip_dice[it, :],
-                1,
-            )
-            all_gates.append(ops)
+            if it < 10:
+                psi_all, psi_all_ops, ops = self.step_Lindblad(
+                    psi_all,
+                    psi_all_ops,
+                    tau * tau_scaling,
+                    num_t,
+                    num_segment,
+                    num_rep,
+                    S_s,
+                    M_s,
+                    flip_dice[it, :],
+                    1,
+                )
+                all_gates.append(ops)
+            else:
+                psi_all, psi_all_ops, ops = self.step_Lindblad(
+                    psi_all,
+                    psi_all_ops,
+                    tau,
+                    num_t,
+                    num_segment,
+                    num_rep,
+                    S_s,
+                    M_s,
+                    flip_dice[it, :],
+                    1,
+                )
+                all_gates.append(ops)
             rho_hist[:, :, it + 1] = (
                 np.einsum("in,jn->ij", psi_all, psi_all.conj()) / num_rep
             )  # taking average to get \rho_n
@@ -358,14 +379,14 @@ class LindbladSimulator:
             avg_pGS_hist_op[it + 1, :] = (
                 np.abs(np.einsum("in,i->n", psi_all_ops.conj(), psi_GS)) ** 2
             )  # Calculating overlap
-        print(len(all_gates), " total unitary matrices applied.")
+
         self.save_operator(data_collection_path, all_gates)
         avg_energy = np.mean(avg_energy_hist, axis=1)
         avg_pGS = np.mean(avg_pGS_hist, axis=1)
 
         avg_energy_op = np.mean(avg_energy_hist_op, axis=1)
         avg_pGS_op = np.mean(avg_pGS_hist_op, axis=1)
-        print("Final energy (operator method): ", avg_pGS_hist[-1])
+
         return (
             time_series,
             avg_energy,

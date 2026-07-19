@@ -33,7 +33,7 @@ class TFIM4Operator:
         dilated_unitary = np.load(path, allow_pickle=True)
 
         n_qubits = int(np.log2(dilated_unitary[0].shape[0]))
-
+        print(n_qubits, " qubits in the dilated space.")
         Ns = 2 ** (n_qubits) // 2
 
         psi = self.psi_initial.copy()

@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from enum import Enum
 import utils
+import yaml
 
 # DATA_FILE = "data/mps_gate_implementation_results_2.json"
 # DATA_FILE = (
@@ -14,24 +15,29 @@ import utils
 #    "data/experiments/L4-J1.0-g1.2-T150/mps_gate_implementation_results_with_reset.json"
 #
 
-experiment = {"L": 4, "J": 1.0, "g": 1.2, "T": 150}
+experiment = {"L": 4, "J": 1.0, "g": 1.5, "T": 150, "num_t": 50}
 data_collection_path = utils.return_data_collection_path(experiment)
 
 
 class TestMethod(Enum):
-    RESET = "mps_gate_implementation_results_with_reset.json"
-    MEASURE = "mps_gate_implementation_results_discarding.json"
-    SWAP = "mps_gate_implementation_results_swap.json"
+    RESET = f"mps_gate_implementation_results_reset_{experiment['T']}.json"
+    MEASURE = f"mps_gate_implementation_results_discarding_{experiment['T']}.json"
+    SWAP = f"mps_gate_implementation_results_swap_{experiment['T']}.json"
 
 
 method = TestMethod.RESET
 path = method.value
-
-DATA_FILE = f"{data_collection_path}/{path}"
-
 SAVE_PLOTS = True
 PLOT_DIR = "plots"
-TRUE_ENERGY = -5.4315195827374945
+
+DATA_FILE = f"{data_collection_path}/{path}"
+METADATA_PATH = f"{data_collection_path}/metadata.yaml"
+
+with open(METADATA_PATH, "r") as f:
+    metadata = yaml.safe_load(f)
+
+
+TRUE_ENERGY = metadata["Ground state energy"]
 
 os.makedirs(PLOT_DIR, exist_ok=True)
 
